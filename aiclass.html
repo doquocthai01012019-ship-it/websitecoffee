@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Class — Automate Your Business</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+  <style>
+    /* === DESIGN TOKENS === */
+    :root {
+      --bg: #060609;
+      --surface: #0d0d14;
+      --border: rgba(255,255,255,0.07);
+      --lime: #c8ff00;
+      --orange: #ff6b35;
+      --white: #f5f5f0;
+      --muted: rgba(245,245,240,0.42);
+      --font-display: 'Syne', sans-serif;
+      --font-mono: 'DM Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: var(--font-mono);
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* === CUSTOM CURSOR === */
+    .cursor-dot {
+      position: fixed;
+      width: 8px; height: 8px;
+      background: var(--lime);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      left: -20px; top: -20px;
+      transform: translate(-50%, -50%);
+      transition: width 0.2s ease, height 0.2s ease, opacity 0.2s ease;
+      mix-blend-mode: difference;
+    }
+    .cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 1px solid rgba(200,255,0,0.5);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      left: -20px; top: -20px;
+      transform: translate(-50%, -50%);
+      transition: width 0.3s ease, height 0.3s ease, border-color 0.3s ease, left 0.07s ease, top 0.07s ease;
+    }
+    .cursor-glow {
+      position: fixed;
+      width: 380px; height: 380px;
+      background: radial-gradient(circle, rgba(200,255,0,0.055) 0%, transparent 68%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      left: -999px; top: -999px;
+      transform: translate(-50%, -50%);
+      transition: left 0.12s ease, top 0.12s ease;
+    }
+
+    a, button, input, [role="button"] { cursor: none; }
+
+    /* dot-grid background */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background-image: radial-gradient(circle, rgba(200,255,0,0.07) 1px, transparent 1px);
+      background-size: 38px 38px;
+      pointer-events: none;
+    }
+
+    /* === AMBIENT ORBS === */
+    .orb {
+      position: fixed; border-radius: 50%;
+      pointer-events: none; z-index: 0;
+      filter: blur(110px); opacity: 0.11;
+      will-change: transform;
+    }
+    .orb-1 {
+      width: 640px; height: 640px;
+      background: var(--lime);
+      top: -220px; left: -160px;
+      animation: floatOrb 22s ease-in-out infinite;
+    }
+    .orb-2 {
+      width: 520px; height: 520px;
+      background: var(--orange);
+      bottom: 18%; right: -160px;
+      animation: floatOrb 28s ease-in-out infinite reverse;
+    }
+    @keyframes floatOrb {
+      0%,100% { transform: translate(0,0) scale(1); }
+      33%      { transform: translate(28px,-44px) scale(1.06); }
+      66%      { transform: translate(-22px,18px) scale(0.94); }
+    }
+
+    section { position: relative; z-index: 1; }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* === NAV === */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 18px 28px;
+      display: flex; justify-content: space-between; align-items: center;
+      backdrop-filter: blur(14px);
+      background: rgba(6,6,9,0.72);
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* GLITCH LOGO */
+    .nav-logo {
+      font-family: var(--font-display);
+      font-weight: 800; font-size: 1.05rem;
+      letter-spacing: 0.06em;
+      color: var(--lime);
+      position: relative;
+      user-select: none;
+      isolation: isolate;
+    }
+    .nav-logo span { color: var(--white); }
+
+    .nav-logo::before,
+    .nav-logo::after {
+      content: attr(data-text);
+      position: absolute; top: 0; left: 0;
+      width: 100%; height: 100%;
+      opacity: 0;
+      font-family: var(--font-display);
+      font-weight: 800;
+      letter-spacing: 0.06em;
+    }
+    .nav-logo:hover::before {
+      opacity: 1;
+      color: var(--orange);
+      animation: glitch-top 0.4s steps(2) forwards;
+      clip-path: polygon(0 0, 100% 0, 100% 45%, 0 45%);
+      text-shadow: -2px 0 var(--orange);
+    }
+    .nav-logo:hover::after {
+      opacity: 1;
+      color: #00ffc8;
+      animation: glitch-bot 0.4s steps(2) forwards;
+      clip-path: polygon(0 60%, 100% 60%, 100% 100%, 0 100%);
+      text-shadow: 2px 0 #00ffc8;
+    }
+    @keyframes glitch-top {
+      0%   { transform: translate(0,0); }
+      25%  { transform: translate(-4px, 0); }
+      50%  { transform: translate(3px, 0); }
+      75%  { transform: translate(-2px, 0); }
+      100% { transform: translate(0); opacity: 0; }
+    }
+    @keyframes glitch-bot {
+      0%   { transform: translate(0,0); }
+      25%  { transform: translate(4px, 0); }
+      50%  { transform: translate(-3px, 0); }
+      75%  { transform: translate(2px, 0); }
+      100% { transform: translate(0); opacity: 0; }
+    }
+
+    .nav-actions { display: flex; align-items: center; gap: 14px; }
+
+    .nav-login {
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-mono); font-weight: 400;
+      font-size: 0.78rem; letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 9px 20px;
+      border: 1px solid var(--border);
+      transition: border-color 0.25s, color 0.25s, background 0.25s;
+    }
+    .nav-login:hover {
+      border-color: rgba(200,255,0,0.4);
+      color: var(--lime);
+      background: rgba(200,255,0,0.04);
+    }
+
+    .nav-join {
+      background: var(--lime); color: #000;
+      font-family: var(--font-mono); font-weight: 500;
+      font-size: 0.78rem; letter-spacing: 0.12em;
+      text-transform: uppercase; text-decoration: none;
+      padding: 10px 26px; border: none;
+      position: relative; overflow: hidden;
+      transition: background 0.2s, transform 0.2s;
+      display: inline-block;
+    }
+    .nav-join::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.28) 50%, transparent 70%);
+      transform: translateX(-120%);
+      transition: transform 0.5s ease;
+    }
+    .nav-join:hover::after { transform: translateX(120%); }
+    .nav-join:hover { background: #d8ff1a; transform: translateY(-1px); }
+
+    /* === HERO === */
+    #hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 120px 28px 80px;
+    }
+    .hero-inner { max-width: 1100px; margin: 0 auto; width: 100%; }
+
+    .hero-tag {
+      font-size: 0.73rem; letter-spacing: 0.22em;
+      text-transform: uppercase; color: var(--lime);
+      margin-bottom: 30px;
+      display: flex; align-items: center; gap: 14px;
+      opacity: 0;
+      animation: fadeSlideUp 0.7s ease 0.3s forwards;
+    }
+    .hero-tag::before {
+      content: ''; display: block;
+      width: 34px; height: 1px; background: var(--lime);
+    }
+
+    /* HERO HEADLINE — slide-up lines */
+    .hero-headline {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(3.6rem, 9.5vw, 8.5rem);
+      line-height: 0.91; letter-spacing: -0.02em;
+      text-transform: uppercase;
+      margin-bottom: 36px;
+    }
+    .hl-line {
+      display: block;
+      overflow: hidden;
+      line-height: 1.05;
+    }
+    .hl-inner {
+      display: block;
+      transform: translateY(110%);
+      animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .hl-line:nth-child(1) .hl-inner { animation-delay: 0.5s; }
+    .hl-line:nth-child(2) .hl-inner { animation-delay: 0.65s; color: var(--lime); }
+    .hl-line:nth-child(3) .hl-inner {
+      animation-delay: 0.8s;
+      -webkit-text-stroke: 1.5px var(--white);
+      color: transparent;
+    }
+
+    /* blinking cursor after last word */
+    .tw-cursor {
+      display: inline-block;
+      width: 4px; height: 0.78em;
+      background: var(--lime);
+      margin-left: 6px;
+      vertical-align: middle;
+      animation: cursorBlink 0.9s step-end infinite;
+      opacity: 0;
+      animation-delay: 1.6s;
+      animation-fill-mode: forwards;
+    }
+    @keyframes cursorBlink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0; }
+    }
+
+    @keyframes slideUp {
+      to { transform: translateY(0); }
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-sub {
+      font-size: clamp(0.92rem, 1.8vw, 1.15rem);
+      color: var(--muted); max-width: 500px;
+      line-height: 1.75; margin-bottom: 52px;
+      opacity: 0;
+      animation: fadeSlideUp 0.7s ease 1.0s forwards;
+    }
+
+    .hero-cta-row {
+      display: flex; align-items: center; gap: 36px; flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeSlideUp 0.7s ease 1.15s forwards;
+    }
+
+    /* === MAIN CTA BUTTONS === */
+    .btn-join {
+      background: var(--lime); color: #000;
+      font-family: var(--font-display); font-weight: 700;
+      font-size: 0.95rem; letter-spacing: 0.09em;
+      text-transform: uppercase; text-decoration: none;
+      padding: 18px 52px; border: none;
+      position: relative; overflow: hidden;
+      transition: background 0.3s, transform 0.3s, box-shadow 0.3s;
+      display: inline-block;
+    }
+    .btn-join::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(105deg, transparent 25%, rgba(255,255,255,0.36) 50%, transparent 75%);
+      transform: translateX(-130%);
+      transition: transform 0.55s ease;
+    }
+    .btn-join:hover::after { transform: translateX(130%); }
+    .btn-join:hover {
+      background: #d8ff1a;
+      box-shadow: 0 0 48px rgba(200,255,0,0.42), 0 8px 24px rgba(200,255,0,0.2);
+      transform: translateY(-2px);
+    }
+
+    .hero-stat { font-size: 0.78rem; color: var(--muted); }
+    .hero-stat strong {
+      display: block; font-size: 1.9rem;
+      font-family: var(--font-display); font-weight: 800;
+      color: var(--white); line-height: 1;
+    }
+
+    /* === TICKER === */
+    .ticker-wrap {
+      overflow: hidden;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      padding: 13px 0; position: relative; z-index: 1;
+    }
+    .ticker-track {
+      display: flex; width: max-content;
+      animation: ticker 24s linear infinite;
+    }
+    .ticker-item {
+      font-size: 0.78rem; letter-spacing: 0.18em;
+      text-transform: uppercase; color: var(--muted);
+      padding: 0 44px; white-space: nowrap;
+    }
+    .ticker-item em { color: var(--lime); font-style: normal; margin-right: 10px; }
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* === TOOLS === */
+    #tools { padding: 110px 0; }
+
+    .section-tag {
+      font-size: 0.7rem; letter-spacing: 0.28em;
+      text-transform: uppercase; color: var(--orange);
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(2.1rem, 4.5vw, 3.6rem);
+      line-height: 1; text-transform: uppercase;
+    }
+    .section-header { margin-bottom: 56px; }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 2px; background: var(--border);
+      border: 1px solid var(--border);
+    }
+
+    .tool-card {
+      background: var(--surface);
+      padding: 42px 34px; position: relative;
+      overflow: hidden;
+      opacity: 0; transform: translateY(32px) scale(0.98);
+      transition: background 0.3s,
+                  opacity 0.65s cubic-bezier(0.16,1,0.3,1),
+                  transform 0.65s cubic-bezier(0.16,1,0.3,1),
+                  box-shadow 0.3s;
+    }
+    .tool-card.vis { opacity: 1; transform: translateY(0) scale(1); }
+    .tool-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: var(--lime);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform 0.42s ease;
+    }
+    .tool-card:hover::before { transform: scaleX(1); }
+    .tool-card:hover {
+      background: #101018;
+      box-shadow: inset 0 0 40px rgba(200,255,0,0.03);
+    }
+    .tool-number {
+      font-size: 0.68rem; letter-spacing: 0.22em;
+      color: var(--muted); margin-bottom: 22px;
+    }
+    .tool-name {
+      font-family: var(--font-display); font-weight: 800;
+      font-size: 1.9rem; text-transform: uppercase;
+      margin-bottom: 12px;
+      transition: color 0.3s;
+    }
+    .tool-card:hover .tool-name { color: var(--lime); }
+    .tool-desc {
+      font-size: 0.82rem; color: var(--muted); line-height: 1.72;
+    }
+    .tool-glyph {
+      position: absolute; bottom: 20px; right: 22px;
+      font-size: 2.6rem; opacity: 0.07;
+      transition: opacity 0.3s, transform 0.4s;
+    }
+    .tool-card:hover .tool-glyph { opacity: 0.18; transform: scale(1.12) rotate(-8deg); }
+
+    /* === SCHEDULE === */
+    #schedule {
+      padding: 110px 0;
+      background: linear-gradient(180deg, transparent, rgba(200,255,0,0.025) 50%, transparent);
+    }
+
+    .week-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr);
+      gap: 8px; margin-top: 48px;
+    }
+    .day-cell {
+      aspect-ratio: 1;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      transition: all 0.3s;
+    }
+    .day-cell.on {
+      border-color: var(--lime);
+      background: rgba(200,255,0,0.05);
+      box-shadow: inset 0 0 24px rgba(200,255,0,0.06);
+    }
+    .day-abbr {
+      font-size: 0.62rem; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--muted);
+    }
+    .day-cell.on .day-abbr { color: var(--lime); }
+    .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: rgba(255,255,255,0.12);
+    }
+    .day-cell.on .dot {
+      background: var(--lime);
+      box-shadow: 0 0 9px var(--lime);
+      animation: blink 2s ease-in-out infinite;
+    }
+    @keyframes blink {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: 0.6; transform: scale(1.35); }
+    }
+    .live-tag {
+      font-size: 0.56rem; letter-spacing: 0.18em;
+      text-transform: uppercase; color: var(--lime);
+    }
+    .schedule-note {
+      margin-top: 28px;
+      display: flex; align-items: center; gap: 14px;
+      font-size: 0.84rem; color: var(--muted);
+    }
+    .live-badge {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(255,107,53,0.12);
+      border: 1px solid rgba(255,107,53,0.28);
+      color: var(--orange); font-size: 0.68rem;
+      letter-spacing: 0.16em; text-transform: uppercase;
+      padding: 6px 14px;
+    }
+    .live-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--orange);
+      animation: blink 1.6s ease-in-out infinite;
+    }
+
+    /* === COMMUNITY === */
+    #community { padding: 110px 0; }
+
+    .community-inner {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 80px; align-items: center;
+    }
+    .big-num {
+      font-family: var(--font-display); font-weight: 800;
+      font-size: clamp(5.5rem, 13vw, 10.5rem);
+      line-height: 0.88; color: var(--lime);
+      position: relative; display: inline-block;
+    }
+    .big-num::after {
+      content: '+'; font-size: 0.38em;
+      position: absolute; top: 0; right: -0.3em;
+      color: var(--orange);
+    }
+    .big-label {
+      font-size: 0.8rem; letter-spacing: 0.22em;
+      text-transform: uppercase; color: var(--muted);
+      margin-top: 14px;
+    }
+    .community-right p {
+      font-size: 0.92rem; color: var(--muted);
+      line-height: 1.82; margin-bottom: 28px;
+    }
+    .perks { list-style: none; display: flex; flex-direction: column; gap: 11px; }
+    .perks li {
+      font-size: 0.84rem; color: var(--white);
+      display: flex; align-items: center; gap: 12px;
+      opacity: 0; transform: translateX(-14px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+    .perks li.vis { opacity: 1; transform: translateX(0); }
+    .perks li::before { content: '✓'; color: var(--lime); font-size: 0.95rem; flex-shrink: 0; }
+
+    /* === FINAL CTA === */
+    #cta {
+      padding: 130px 28px;
+      text-align: center;
+      position: relative; overflow: hidden;
+    }
+    #cta::before {
+      content: '';
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      width: 850px; height: 850px;
+      background: radial-gradient(circle, rgba(200,255,0,0.07) 0%, transparent 68%);
+      pointer-events: none;
+    }
+    .cta-tag {
+      font-size: 0.72rem; letter-spacing: 0.26em;
+      text-transform: uppercase; color: var(--lime);
+      margin-bottom: 22px;
+    }
+    .cta-headline {
+      font-family: var(--font-display); font-weight: 800;
+      font-size: clamp(2.6rem, 6.5vw, 5.2rem);
+      line-height: 1.0; text-transform: uppercase;
+      margin-bottom: 22px;
+    }
+    .cta-sub {
+      font-size: 0.96rem; color: var(--muted);
+      max-width: 460px; margin: 0 auto 50px;
+      line-height: 1.76;
+    }
+    .btn-join-lg { font-size: 1.05rem; padding: 22px 68px; }
+
+    /* === FOOTER === */
+    footer {
+      padding: 28px; position: relative; z-index: 1;
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px;
+    }
+    .footer-logo {
+      font-family: var(--font-display); font-weight: 800;
+      font-size: 0.95rem; color: var(--lime);
+    }
+    .footer-copy { font-size: 0.74rem; color: var(--muted); }
+
+    /* === SCROLL FADE-UP === */
+    .fu {
+      opacity: 0; transform: translateY(28px);
+      transition: opacity 0.72s ease, transform 0.72s ease;
+    }
+    .fu.vis { opacity: 1; transform: translateY(0); }
+
+    /* ============================================================
+       LOGIN MODAL
+    ============================================================ */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 500;
+      background: rgba(6,6,9,0.82);
+      backdrop-filter: blur(10px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+    .modal-overlay.open {
+      opacity: 1; pointer-events: all;
+    }
+
+    .modal-card {
+      background: rgba(10,10,16,0.96);
+      border: 1px solid rgba(200,255,0,0.12);
+      padding: 46px 42px;
+      width: min(460px, 100%);
+      position: relative;
+      transform: translateY(28px) scale(0.97);
+      transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.03),
+        0 0 80px rgba(200,255,0,0.05),
+        0 40px 80px rgba(0,0,0,0.65);
+    }
+    .modal-overlay.open .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    /* corner brackets */
+    .modal-card::before { content: ''; position: absolute; top: -1px; left: -1px; width: 24px; height: 24px; border-top: 2px solid var(--lime); border-left: 2px solid var(--lime); }
+    .modal-card::after  { content: ''; position: absolute; bottom: -1px; right: -1px; width: 24px; height: 24px; border-bottom: 2px solid var(--lime); border-right: 2px solid var(--lime); }
+
+    /* extra corners via pseudo on inner el */
+    .modal-corner-tr { position: absolute; top: -1px; right: -1px; width: 24px; height: 24px; border-top: 2px solid rgba(255,107,53,0.5); border-right: 2px solid rgba(255,107,53,0.5); }
+    .modal-corner-bl { position: absolute; bottom: -1px; left: -1px; width: 24px; height: 24px; border-bottom: 2px solid rgba(255,107,53,0.5); border-left: 2px solid rgba(255,107,53,0.5); }
+
+    .modal-close {
+      position: absolute; top: 14px; right: 16px;
+      background: transparent; border: none;
+      color: var(--muted); font-size: 1.1rem;
+      line-height: 1; padding: 8px;
+      transition: color 0.2s, transform 0.3s;
+    }
+    .modal-close:hover { color: var(--white); transform: rotate(90deg); }
+
+    .modal-logo {
+      font-family: var(--font-display); font-weight: 800;
+      font-size: 1.15rem; letter-spacing: 0.06em;
+      color: var(--lime); margin-bottom: 30px;
+      text-transform: uppercase;
+    }
+    .modal-logo span { color: var(--white); }
+
+    /* === TABS === */
+    .modal-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 30px;
+      gap: 0;
+    }
+    .m-tab {
+      background: transparent; border: none;
+      color: var(--muted);
+      font-family: var(--font-mono); font-size: 0.76rem;
+      letter-spacing: 0.16em; text-transform: uppercase;
+      padding: 10px 26px 13px;
+      position: relative;
+      transition: color 0.25s;
+    }
+    .m-tab::after {
+      content: ''; position: absolute;
+      bottom: -1px; left: 0; right: 0; height: 2px;
+      background: var(--lime);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform 0.3s cubic-bezier(0.16,1,0.3,1);
+    }
+    .m-tab.active { color: var(--lime); }
+    .m-tab.active::after { transform: scaleX(1); }
+
+    /* === FORM FIELDS === */
+    .m-form { display: flex; flex-direction: column; }
+    .m-form.hidden { display: none; }
+
+    .m-label {
+      font-size: 0.67rem; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--muted);
+      margin-bottom: 8px; margin-top: 18px;
+    }
+    .m-label:first-child { margin-top: 0; }
+
+    .m-input {
+      background: rgba(255,255,255,0.035);
+      border: 1px solid rgba(255,255,255,0.09);
+      color: var(--white);
+      font-family: var(--font-mono); font-size: 0.88rem;
+      padding: 13px 15px;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+    }
+    .m-input::placeholder { color: rgba(245,245,240,0.18); }
+    .m-input:focus {
+      border-color: rgba(200,255,0,0.45);
+      background: rgba(200,255,0,0.02);
+      box-shadow: 0 0 0 3px rgba(200,255,0,0.07);
+    }
+
+    .m-row { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; margin-bottom: 2px; }
+    .m-forgot {
+      font-size: 0.71rem; color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .m-forgot:hover { color: var(--lime); }
+
+    .m-submit {
+      margin-top: 26px;
+      background: var(--lime); color: #000;
+      font-family: var(--font-display); font-weight: 700;
+      font-size: 0.88rem; letter-spacing: 0.12em;
+      text-transform: uppercase; border: none;
+      padding: 16px; width: 100%;
+      position: relative; overflow: hidden;
+      transition: background 0.3s, box-shadow 0.3s, transform 0.2s;
+    }
+    .m-submit::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(105deg, transparent 25%, rgba(255,255,255,0.34) 50%, transparent 75%);
+      transform: translateX(-130%);
+      transition: transform 0.5s ease;
+    }
+    .m-submit:hover::after { transform: translateX(130%); }
+    .m-submit:hover {
+      background: #d8ff1a;
+      box-shadow: 0 0 36px rgba(200,255,0,0.35);
+      transform: translateY(-1px);
+    }
+    .m-submit:disabled {
+      opacity: 0.65; transform: none;
+      box-shadow: none;
+    }
+
+    .m-terms {
+      margin-top: 18px;
+      font-size: 0.63rem; color: rgba(245,245,240,0.28);
+      text-align: center; line-height: 1.7;
+    }
+
+    /* success state */
+    .m-submit.success {
+      background: #00c896 !important;
+      box-shadow: 0 0 36px rgba(0,200,150,0.3) !important;
+    }
+
+    /* === RESPONSIVE === */
+    @media (max-width: 700px) {
+      .community-inner { grid-template-columns: 1fr; gap: 44px; }
+      .week-grid { gap: 5px; }
+      .day-abbr { font-size: 0.52rem; }
+      footer { flex-direction: column; text-align: center; }
+      .tools-grid { grid-template-columns: 1fr 1fr; }
+      .modal-card { padding: 34px 24px; }
+      .nav-login { display: none; }
+    }
+    @media (max-width: 440px) {
+      .tools-grid { grid-template-columns: 1fr; }
+      .hero-headline { font-size: clamp(3rem, 14vw, 4.5rem); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- custom cursor elements -->
+<div class="cursor-dot"  id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div class="cursor-glow" id="cursorGlow"></div>
+
+<!-- ambient orbs -->
+<div class="orb orb-1" id="orb1"></div>
+<div class="orb orb-2" id="orb2"></div>
+
+<!-- ── NAV ── -->
+<nav>
+  <div class="nav-logo" data-text="AICLASS">AI<span>CLASS</span></div>
+  <div class="nav-actions">
+    <button class="nav-login" id="openLogin">Login</button>
+    <a href="#cta" class="nav-join">Join Now</a>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section id="hero">
+  <div class="hero-inner">
+    <div class="hero-tag">AI Education for Entrepreneurs</div>
+    <h1 class="hero-headline">
+      <span class="hl-line"><span class="hl-inner">Automate</span></span>
+      <span class="hl-line"><span class="hl-inner">Your</span></span>
+      <span class="hl-line"><span class="hl-inner">Business.<span class="tw-cursor"></span></span></span>
+    </h1>
+    <p class="hero-sub">
+      Master the most powerful AI tools on the planet. Live classes, real strategies, real results — built for founders who move fast.
+    </p>
+    <div class="hero-cta-row">
+      <a href="#cta" class="btn-join">Join the Class</a>
+      <div class="hero-stat">
+        <strong id="counter">0</strong>
+        members &amp; growing
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TICKER ── -->
+<div class="ticker-wrap">
+  <div class="ticker-track" aria-hidden="true">
+    <span class="ticker-item"><em>◆</em> GenSpar</span>
+    <span class="ticker-item"><em>◆</em> Claude</span>
+    <span class="ticker-item"><em>◆</em> ChatGPT</span>
+    <span class="ticker-item"><em>◆</em> Gemini</span>
+    <span class="ticker-item"><em>◆</em> Live Classes</span>
+    <span class="ticker-item"><em>◆</em> Tue — Fri</span>
+    <span class="ticker-item"><em>◆</em> 140 Members</span>
+    <span class="ticker-item"><em>◆</em> Automate Everything</span>
+    <span class="ticker-item"><em>◆</em> GenSpar</span>
+    <span class="ticker-item"><em>◆</em> Claude</span>
+    <span class="ticker-item"><em>◆</em> ChatGPT</span>
+    <span class="ticker-item"><em>◆</em> Gemini</span>
+    <span class="ticker-item"><em>◆</em> Live Classes</span>
+    <span class="ticker-item"><em>◆</em> Tue — Fri</span>
+    <span class="ticker-item"><em>◆</em> 140 Members</span>
+    <span class="ticker-item"><em>◆</em> Automate Everything</span>
+  </div>
+</div>
+
+<!-- ── TOOLS ── -->
+<section id="tools">
+  <div class="container">
+    <div class="section-header fu">
+      <div class="section-tag">// Your AI Arsenal</div>
+      <h2 class="section-title">4 Tools.<br>Infinite Leverage.</h2>
+    </div>
+    <div class="tools-grid">
+      <div class="tool-card">
+        <div class="tool-number">01 / 04</div>
+        <div class="tool-name">GenSpar</div>
+        <p class="tool-desc">AI-powered research &amp; content generation at scale. Turn hours of work into seconds with intelligent automation that never sleeps.</p>
+        <div class="tool-glyph">⚡</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-number">02 / 04</div>
+        <div class="tool-name">Claude</div>
+        <p class="tool-desc">Advanced reasoning and analysis for complex business decisions. Your always-on strategic advisor that thinks in systems.</p>
+        <div class="tool-glyph">🧠</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-number">03 / 04</div>
+        <div class="tool-name">ChatGPT</div>
+        <p class="tool-desc">The world's most versatile AI assistant. Master it to automate customer service, copy, ops, and a hundred other workflows.</p>
+        <div class="tool-glyph">💬</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-number">04 / 04</div>
+        <div class="tool-name">Gemini</div>
+        <p class="tool-desc">Google's multimodal powerhouse. Unlock deep integration across your data, docs, and entire business workflow.</p>
+        <div class="tool-glyph">✨</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── SCHEDULE ── -->
+<section id="schedule">
+  <div class="container">
+    <div class="section-header fu">
+      <div class="section-tag">// Live Sessions</div>
+      <h2 class="section-title">4 Days a Week.<br>Every Week.</h2>
+    </div>
+    <div class="week-grid fu">
+      <div class="day-cell"><div class="day-abbr">Mon</div><div class="dot"></div></div>
+      <div class="day-cell on"><div class="day-abbr">Tue</div><div class="dot"></div><div class="live-tag">LIVE</div></div>
+      <div class="day-cell on"><div class="day-abbr">Wed</div><div class="dot"></div><div class="live-tag">LIVE</div></div>
+      <div class="day-cell on"><div class="day-abbr">Thu</div><div class="dot"></div><div class="live-tag">LIVE</div></div>
+      <div class="day-cell on"><div class="day-abbr">Fri</div><div class="dot"></div><div class="live-tag">LIVE</div></div>
+      <div class="day-cell"><div class="day-abbr">Sat</div><div class="dot"></div></div>
+      <div class="day-cell"><div class="day-abbr">Sun</div><div class="dot"></div></div>
+    </div>
+    <div class="schedule-note fu">
+      <span class="live-badge"><span class="live-dot"></span>Live</span>
+      Interactive sessions with real-time Q&amp;A and hands-on practice
+    </div>
+  </div>
+</section>
+
+<!-- ── COMMUNITY ── -->
+<section id="community">
+  <div class="container">
+    <div class="community-inner">
+      <div class="fu">
+        <div class="big-num" id="big-members">0</div>
+        <div class="big-label">Active Members &amp; Counting</div>
+      </div>
+      <div class="fu">
+        <div class="section-tag">// Open Community</div>
+        <h2 class="section-title" style="font-size:clamp(1.9rem,3.2vw,2.6rem);margin-bottom:22px;">
+          You're Not<br>Learning Alone.
+        </h2>
+        <p>Join 140 entrepreneurs on the same mission — using AI to do more with less. Share wins, swap templates, ask questions, and hold each other accountable.</p>
+        <ul class="perks" id="perksList">
+          <li>Open to all experience levels</li>
+          <li>Real entrepreneurs, real use cases</li>
+          <li>Shared resources &amp; proven templates</li>
+          <li>Peer accountability &amp; support network</li>
+          <li>A community that compounds over time</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FINAL CTA ── -->
+<section id="cta">
+  <div class="cta-tag">// Ready to Automate?</div>
+  <h2 class="cta-headline fu">Stop Working Hard.<br>Start Working Smart.</h2>
+  <p class="cta-sub fu">
+    Join 140 entrepreneurs mastering AI. Live classes every Tuesday through Friday. Your unfair advantage starts now.
+  </p>
+  <a href="#" class="btn-join btn-join-lg fu" id="ctaBtn">Join the Class &nbsp;→</a>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-logo">AICLASS</div>
+  <div class="footer-copy">© 2026 · Built for entrepreneurs who move fast</div>
+</footer>
+
+<!-- ══════════════════════════════════════
+     LOGIN MODAL
+══════════════════════════════════════ -->
+<div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-label="Login">
+  <div class="modal-card" id="modalCard">
+    <div class="modal-corner-tr"></div>
+    <div class="modal-corner-bl"></div>
+
+    <button class="modal-close" id="modalClose" aria-label="Close modal">✕</button>
+
+    <div class="modal-logo">AI<span>CLASS</span></div>
+
+    <div class="modal-tabs" role="tablist">
+      <button class="m-tab active" data-tab="login" role="tab" aria-selected="true">Login</button>
+      <button class="m-tab" data-tab="signup" role="tab" aria-selected="false">Sign Up</button>
+    </div>
+
+    <!-- Login -->
+    <form class="m-form" id="loginForm" autocomplete="on" novalidate>
+      <label class="m-label" for="li-email">Email</label>
+      <input class="m-input" id="li-email" type="email" name="email"
+             placeholder="you@example.com" autocomplete="email" required />
+
+      <label class="m-label" for="li-pass">Password</label>
+      <input class="m-input" id="li-pass" type="password" name="password"
+             placeholder="••••••••" autocomplete="current-password" required />
+
+      <div class="m-row">
+        <a href="#" class="m-forgot">Forgot password?</a>
+      </div>
+
+      <button class="m-submit" type="submit">Login →</button>
+      <p class="m-terms">Secured with 256-bit encryption · Your data stays private</p>
+    </form>
+
+    <!-- Sign Up -->
+    <form class="m-form hidden" id="signupForm" autocomplete="on" novalidate>
+      <label class="m-label" for="su-name">Full Name</label>
+      <input class="m-input" id="su-name" type="text" name="name"
+             placeholder="Your Name" autocomplete="name" required />
+
+      <label class="m-label" for="su-email">Email</label>
+      <input class="m-input" id="su-email" type="email" name="email"
+             placeholder="you@example.com" autocomplete="email" required />
+
+      <label class="m-label" for="su-pass">Password</label>
+      <input class="m-input" id="su-pass" type="password" name="password"
+             placeholder="Create a strong password" autocomplete="new-password" required />
+
+      <button class="m-submit" type="submit">Create Account →</button>
+      <p class="m-terms">By joining you agree to our Terms &amp; Privacy Policy</p>
+    </form>
+  </div>
+</div>
+
+<script>
+/* ─────────────────────────────────────────────
+   CUSTOM CURSOR
+───────────────────────────────────────────── */
+const cursorDot  = document.getElementById('cursorDot');
+const cursorRing = document.getElementById('cursorRing');
+const cursorGlow = document.getElementById('cursorGlow');
+
+let mouseX = -999, mouseY = -999;
+let ringX  = -999, ringY  = -999;
+let rafId;
+
+document.addEventListener('mousemove', e => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+  cursorDot.style.left  = mouseX + 'px';
+  cursorDot.style.top   = mouseY + 'px';
+  cursorGlow.style.left = mouseX + 'px';
+  cursorGlow.style.top  = mouseY + 'px';
+});
+
+// ring lags slightly behind
+function animateRing() {
+  ringX += (mouseX - ringX) * 0.14;
+  ringY += (mouseY - ringY) * 0.14;
+  cursorRing.style.left = ringX + 'px';
+  cursorRing.style.top  = ringY + 'px';
+  rafId = requestAnimationFrame(animateRing);
+}
+animateRing();
+
+// enlarge ring on interactive elements
+document.querySelectorAll('a, button, .tool-card, input').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursorRing.style.width  = '56px';
+    cursorRing.style.height = '56px';
+    cursorRing.style.borderColor = 'rgba(200,255,0,0.7)';
+    cursorDot.style.opacity = '0.5';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursorRing.style.width  = '36px';
+    cursorRing.style.height = '36px';
+    cursorRing.style.borderColor = 'rgba(200,255,0,0.5)';
+    cursorDot.style.opacity = '1';
+  });
+});
+
+/* ─────────────────────────────────────────────
+   PARALLAX ORBS ON MOUSE MOVE
+───────────────────────────────────────────── */
+const orb1 = document.getElementById('orb1');
+const orb2 = document.getElementById('orb2');
+let orbTick = false;
+
+document.addEventListener('mousemove', e => {
+  if (orbTick) return;
+  orbTick = true;
+  requestAnimationFrame(() => {
+    const xRatio = (e.clientX / window.innerWidth  - 0.5);
+    const yRatio = (e.clientY / window.innerHeight - 0.5);
+    orb1.style.transform = `translate(${xRatio * 44}px, ${yRatio * 44}px)`;
+    orb2.style.transform = `translate(${-xRatio * 30}px, ${-yRatio * 30}px)`;
+    orbTick = false;
+  });
+});
+
+/* ─────────────────────────────────────────────
+   ANIMATED COUNTERS
+───────────────────────────────────────────── */
+function countUp(el, target, ms) {
+  let v = 0;
+  const step = target / (ms / 16);
+  const t = setInterval(() => {
+    v += step;
+    if (v >= target) { el.textContent = target; clearInterval(t); }
+    else              { el.textContent = Math.floor(v); }
+  }, 16);
+}
+
+countUp(document.getElementById('counter'), 140, 1600);
+
+/* ─────────────────────────────────────────────
+   INTERSECTION OBSERVER — GENERAL FADE-UP
+───────────────────────────────────────────── */
+const io = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('vis'), i * 90);
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12 });
+document.querySelectorAll('.fu').forEach(el => io.observe(el));
+
+/* ─────────────────────────────────────────────
+   STAGGERED TOOL CARDS
+───────────────────────────────────────────── */
+const cardIo = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.querySelectorAll('.tool-card').forEach((card, i) => {
+        setTimeout(() => card.classList.add('vis'), i * 140);
+      });
+      cardIo.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.08 });
+const toolsGrid = document.querySelector('.tools-grid');
+if (toolsGrid) cardIo.observe(toolsGrid);
+
+/* ─────────────────────────────────────────────
+   STAGGERED PERK LIST ITEMS
+───────────────────────────────────────────── */
+const perkIo = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.querySelectorAll('li').forEach((li, i) => {
+        setTimeout(() => li.classList.add('vis'), i * 100);
+      });
+      perkIo.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.2 });
+const perkList = document.getElementById('perksList');
+if (perkList) perkIo.observe(perkList);
+
+/* ─────────────────────────────────────────────
+   BIG MEMBER COUNTER
+───────────────────────────────────────────── */
+const bigEl = document.getElementById('big-members');
+const bigIo = new IntersectionObserver(entries => {
+  if (entries[0].isIntersecting) {
+    countUp(bigEl, 140, 1200);
+    bigIo.disconnect();
+  }
+}, { threshold: 0.3 });
+bigIo.observe(bigEl);
+
+/* ─────────────────────────────────────────────
+   SMOOTH ANCHOR SCROLL
+───────────────────────────────────────────── */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const href = a.getAttribute('href');
+    if (href === '#') return;
+    const target = document.querySelector(href);
+    if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
+  });
+});
+
+/* ─────────────────────────────────────────────
+   LOGIN MODAL
+───────────────────────────────────────────── */
+const overlay    = document.getElementById('modalOverlay');
+const openBtn    = document.getElementById('openLogin');
+const closeBtn   = document.getElementById('modalClose');
+const tabs       = document.querySelectorAll('.m-tab');
+const loginForm  = document.getElementById('loginForm');
+const signupForm = document.getElementById('signupForm');
+
+function openModal() {
+  overlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => loginForm.querySelector('.m-input')?.focus(), 380);
+}
+
+function closeModal() {
+  overlay.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+openBtn.addEventListener('click', openModal);
+closeBtn.addEventListener('click', closeModal);
+overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+/* Tab switching */
+tabs.forEach(tab => {
+  tab.addEventListener('click', () => {
+    tabs.forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected','false'); });
+    tab.classList.add('active');
+    tab.setAttribute('aria-selected','true');
+
+    if (tab.dataset.tab === 'login') {
+      loginForm.classList.remove('hidden');
+      signupForm.classList.add('hidden');
+      loginForm.querySelector('.m-input')?.focus();
+    } else {
+      loginForm.classList.add('hidden');
+      signupForm.classList.remove('hidden');
+      signupForm.querySelector('.m-input')?.focus();
+    }
+  });
+});
+
+/* Form submission (demo) */
+[loginForm, signupForm].forEach(form => {
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const btn = form.querySelector('.m-submit');
+    const orig = btn.textContent;
+    btn.textContent = 'Verifying...';
+    btn.disabled = true;
+
+    setTimeout(() => {
+      btn.textContent = '✓ Welcome to AICLASS';
+      btn.classList.add('success');
+      setTimeout(() => {
+        closeModal();
+        btn.textContent = orig;
+        btn.disabled = false;
+        btn.classList.remove('success');
+        form.reset();
+      }, 1100);
+    }, 1300);
+  });
+});
+
+/* Open modal from CTA join button too */
+const ctaBtn = document.getElementById('ctaBtn');
+if (ctaBtn) {
+  ctaBtn.addEventListener('click', e => {
+    e.preventDefault();
+    openModal();
+    // switch to sign up tab
+    tabs.forEach(t => t.classList.remove('active'));
+    tabs[1].classList.add('active');
+    loginForm.classList.add('hidden');
+    signupForm.classList.remove('hidden');
+  });
+}
+</script>
+</body>
+</html>
